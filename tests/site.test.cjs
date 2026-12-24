@@ -36,11 +36,13 @@ for (const width of [320, 390, 601, 768, 900, 999, 1000, 1280, 1920]) {
         // body clips sideways, so scrollWidth never shows an overflow: measure the content itself
         overflow: Math.max(...[...document.querySelectorAll('.win, .well *')].map(e => e.getBoundingClientRect().right)) - innerWidth,
         gap: Math.min(...boxes.slice(1).map((b, i) => b.left - boxes[i].right)),
+        inset: boxes[0].left - document.querySelector('#w-timeline .well').getBoundingClientRect().left,
         track: document.querySelector('.trk').offsetWidth,
       };
     });
     assert.ok(r.overflow <= 0, `page overflows by ${r.overflow}px`);
     assert.ok(r.gap >= 0, `year labels overlap by ${-r.gap}px`);
+    assert.ok(r.inset >= 2, `first year label is ${r.inset}px from the window border`);
     assert.ok(r.track >= 200, `timeline track is only ${r.track}px`);
   }));
 }
@@ -84,7 +86,8 @@ test('opening a window that was dragged mostly off screen brings it back', () =>
   await page.mouse.down();
   await page.mouse.move(bar.x, bar.y + 8, {steps: 5});
   await page.mouse.up();
-  await page.click('.icons [data-open=w-oss]');
+  await page.click('[data-task=w-oss]'); // minimize, then restore from the taskbar
+  await page.click('[data-task=w-oss]');
   await settle(page);
   const box = await page.locator('#w-oss').boundingBox();
   assert.ok(box.x >= 0, `window starts at x ${box.x}`);

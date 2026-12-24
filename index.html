@@ -154,6 +154,7 @@ h2 .logo{display:inline-grid;vertical-align:middle;margin-right:10px}
 .tl{grid-template-columns:minmax(0,1fr);gap:2px}
 .tl .ax0{display:none}
 .tl .trk{margin-bottom:8px}
+.axis span:first-child{transform:translateX(calc(-50% + 5px))} /* clear of the window border */
 }
 @media(max-width:360px){.axis span:nth-child(even){display:none}}
 @media(max-width:600px){
@@ -444,9 +445,9 @@ const render=()=>{
   paint();window.relayout();};
 const focus=id=>{wins.forEach(w=>w.classList.toggle('active',w.id===id));document.getElementById(id).style.zIndex=++z;};
 const still=matchMedia('(prefers-reduced-motion:reduce)');
-const open=id=>{const w=document.getElementById(id),r=w.getBoundingClientRect(),shown=Math.min(r.right,innerWidth)-Math.max(r.left,0);
-  if(r.width&&shown<r.width/2)place(w,0,0); /* dragged mostly off screen: bring it home */
-  st[id].open=true;st[id].min=false;focus(id);render();
+const open=id=>{const w=document.getElementById(id);st[id].open=true;st[id].min=false;focus(id);render();
+  const r=w.getBoundingClientRect();
+  if(Math.min(r.right,innerWidth)-Math.max(r.left,0)<r.width/2)place(w,0,0); /* dragged mostly off screen: bring it home */
   requestAnimationFrame(()=>w.scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'}));}; /* after the relayout render() queued */
 wins.forEach(w=>{
   w.addEventListener('pointerdown',()=>{if(!w.classList.contains('active')){focus(w.id);render();}});
