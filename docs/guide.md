@@ -19,7 +19,7 @@ New here? Start with the [README](../README.md).
 | [`.nojekyll`](../.nojekyll) | Disables Jekyll processing on GitHub Pages |
 | [`robots.txt`](../robots.txt) | Crawler configuration |
 | `me.jpg`, `w_*.jpg`, `r_*.png`, `logo_*` | Portrait, work, figure, and employer logo assets |
-| `docs/images/brand/` | Light/dark wordmark and icon SVGs used in the README hero |
+| `docs/images/brand/` | Light/dark wordmark SVGs used in the README hero, and the matching icon |
 
 ## Desktop Windows
 

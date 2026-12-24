@@ -238,6 +238,12 @@ test('inactive title bars are readable', () => withPage(1366, 800, async page =>
   assert.ok(worst >= 4.5, `contrast ${worst.toFixed(2)}:1`);
 }));
 
+test('minimizing a window closes an open Start menu', () => withPage(1366, 800, async page => {
+  await page.click('#start');
+  await page.click('#w-about .min');
+  assert.equal(await page.locator('#smenu').isVisible(), false);
+}));
+
 test('windows minimize, restore, close and reopen', () => withPage(1366, 800, async page => {
   const visible = () => page.locator('#w-edu').isVisible();
   await page.click('#w-edu .min');
