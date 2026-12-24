@@ -6,8 +6,10 @@
 <title>Younghwan Chae</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet"><style>#w-timeline,.task,.icons button{display:none!important}</style></noscript>
+<!-- Noto Sans KR is limited to the characters in &text= (six Hangul, arrow, bullet): extend it when adding Korean text -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap&text=%EC%B1%84%EC%98%81%ED%99%98%EC%9D%B4%EB%A0%A5%EC%84%9C%E2%86%92%E2%96%A0" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap&text=%EC%B1%84%EC%98%81%ED%99%98%EC%9D%B4%EB%A0%A5%EC%84%9C%E2%86%92%E2%96%A0" rel="stylesheet"><style>#w-timeline,.task,.icons button{display:none!important}</style></noscript>
 <style>
 /* VOICE occasion: a personal résumé homepage, playful but tidy enough for a recruiter
    IDEA a late-90s desktop: the résumé is a set of program windows on a teal screen
@@ -26,6 +28,8 @@ a{color:var(--link)}
 a:visited{color:#551a8b}
 img{max-width:100%;display:block}
 :focus-visible{outline:1px dotted #000;outline-offset:-5px}
+.well a:focus-visible,.status a:focus-visible{outline:2px solid #000;outline-offset:1px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .desk{max-width:1720px;margin:0 auto;padding:20px max(16px,3vw) 28px;display:grid;gap:18px;align-items:start}
 .main{display:flex;flex-direction:column;gap:18px;min-width:0}
 .pair{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);align-items:stretch}
@@ -39,8 +43,9 @@ img{max-width:100%;display:block}
 .win{display:flex;flex-direction:column}
 .win>.well{flex:1}
 .win.gone{display:none}
+.win:not(:has(>.bar))::before{content:"";height:32px} /* room for the title bar the script adds */
 .contact{margin-top:14px;padding-top:12px;border-top:1px dashed var(--sh)}
-.bar{display:flex;align-items:center;gap:6px;padding:3px 3px 3px 5px;background:linear-gradient(90deg,#808080,#b5b5b5);color:#dfdfdf;font:600 16px/1 "IBM Plex Sans","Noto Sans KR",sans-serif;user-select:none}
+.bar{display:flex;align-items:center;gap:6px;padding:3px 3px 3px 5px;background:linear-gradient(90deg,#5a5a5a,#757575);color:#fff;font:600 16px/1 "IBM Plex Sans","Noto Sans KR",sans-serif;user-select:none}
 .win.active .bar{background:linear-gradient(90deg,var(--nav),#1084d0);color:#fff}
 .bar b{flex:1;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-block:4px}
 .bar svg{width:16px;height:16px;flex:none}
@@ -199,7 +204,7 @@ figure,li{break-inside:avoid}
   <section class="win" id="w-about" data-ico="doc" data-name="about.txt - Notepad">
     <div class="menu" aria-hidden="true"><span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>S</u>earch</span><span><u>H</u>elp</span></div>
     <div class="well">
-      <h1>Younghwan Chae, PhD<small>채영환</small></h1>
+      <h1>Younghwan Chae, PhD<small lang="ko">채영환</small></h1>
       <p class="lead">I formulate industrial problems as optimization problems and ship them as production products.</p>
       <p>Principal Data Scientist &amp; ML Engineer at <b>Doosan Robotics</b>, Physical AI Platform Team: I own the robotic sanding solution and build LLM agent tool orchestration. Before that, camera/radar fusion perception and tracking at <b>bitsensing</b>, shipped to mass production. PhD in numerical optimization from the <b>University of Pretoria</b>.</p>
       <p>Six peer-reviewed papers, ten patent applications. Outside work I open-source a quant optimization stack, which led to selection as Next Securities API Development Ambassador (2026).<span class="cur" aria-hidden="true"></span></p>
@@ -211,7 +216,7 @@ figure,li{break-inside:avoid}
     </div>
     <div class="btns">
       <a class="btn" href="https://github.com/younghwan91/resume/releases/latest/download/resume_en.pdf">Résumé (EN)</a>
-      <a class="btn" href="https://github.com/younghwan91/resume/releases/latest/download/resume_ko.pdf">이력서 (KO)</a>
+      <a class="btn" href="https://github.com/younghwan91/resume/releases/latest/download/resume_ko.pdf"><span><span lang="ko">이력서</span> (KO)</span></a>
     </div>
   </section>
   </div>
@@ -382,12 +387,13 @@ const ROWS=[
 const LOGO={up:['logo_up.png',''],bs:['logo_bitsensing.png',' dark'],dr:['logo_doosan.svg','']};
 const logo=k=>`<span class="logo${LOGO[k][1]}"><img src="${LOGO[k][0]}" alt=""></span>`;
 const PAPERS=[2017,2019,2023,2024,2024,2025],PATENTS=[[2023,5],[2024,2],[2025,3]];
+const span=(a,b)=>`<span class="sr">, ${Math.floor(a)} – ${b===NOW?'present':Math.floor(b-.01)}</span>`; /* the bars are only visible */
 const marks=(list,cls)=>{const seen={};return list.map(y=>{const k=seen[y]=(seen[y]||0)+1;return `<span class="dot ${cls}" style="left:${pct(y+.5)};top:${k*9-6}px" title="${y}"></span>`}).join('')};
-let tl=ROWS.map(([org,role,a,b,c,k])=>`<div class="lb">${logo(k)}<span><b>${org}</b>${role}</span></div><div class="trk"><span class="seg${b===NOW?' now':''}" style="left:${pct(a)};width:calc(${pct(b)} - ${pct(a)});background:var(${c})" title="${org}: ${role}"></span></div>`).join('');
+let tl=ROWS.map(([org,role,a,b,c,k])=>`<div class="lb">${logo(k)}<span><b>${org}</b>${role}${span(a,b)}</span></div><div class="trk" aria-hidden="true"><span class="seg${b===NOW?' now':''}" style="left:${pct(a)};width:calc(${pct(b)} - ${pct(a)});background:var(${c})" title="${org}: ${role}"></span></div>`).join('');
 const pat=PATENTS.flatMap(([y,n])=>Array(n).fill(y));
-tl+=`<div class="lb"><span class="logo" aria-hidden="true">${pix('doc')}</span><span><b>Papers &amp; patents</b>six papers, ten applications</span></div><div class="trk" style="height:54px">${marks(PAPERS,'')}${marks(pat,'pat').replace(/left:([\d.]+)%/g,(m,v)=>'left:'+(+v+2.2).toFixed(2)+'%')}</div>`;
+tl+=`<div class="lb"><span class="logo" aria-hidden="true">${pix('doc')}</span><span><b>Papers &amp; patents</b>six papers, ten applications<span class="sr">. Papers: ${PAPERS.join(', ')}. Patent applications: ${PATENTS.map(([y,n])=>`${n} in ${y}`).join(', ')}.</span></span></div><div class="trk" aria-hidden="true" style="height:54px">${marks(PAPERS,'')}${marks(pat,'pat').replace(/left:([\d.]+)%/g,(m,v)=>'left:'+(+v+2.2).toFixed(2)+'%')}</div>`;
 let ticks='';for(let y=A0;y<A1;y+=2)ticks+=`<span style="left:${pct(y)}">${y}</span>`;
-tl+=`<div class="ax0"></div><div class="axis">${ticks}</div>`;
+tl+=`<div class="ax0"></div><div class="axis" aria-hidden="true">${ticks}</div>`;
 document.getElementById('tl').innerHTML=tl;document.getElementById('tl').style.setProperty('--yrs',A1-A0);
 document.getElementById('tlNow').textContent='Now: '+now.toLocaleDateString('en-US',{month:'short',year:'numeric'});
 
@@ -419,7 +425,7 @@ document.getElementById('tlNow').textContent='Now: '+now.toLocaleDateString('en-
  window.relayout=all;
  const ro=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w!==lastW){lastW=w;all();}});
  const mn=document.querySelector('.main');if(mn)ro.observe(mn);
- m9.addEventListener('change',all);m10.addEventListener('change',all);addEventListener('load',all);document.fonts&&document.fonts.ready.then(all);
+ m9.addEventListener('change',all);m10.addEventListener('change',all);addEventListener('load',all);document.fonts.ready.then(all);document.fonts.addEventListener('loadingdone',all);
  document.querySelectorAll('img').forEach(i=>i.complete||i.addEventListener('load',all,{once:true}));}
 
 /* relayout once the portrait loads */
@@ -429,7 +435,8 @@ document.getElementById('photo').addEventListener('load',()=>window.relayout&&wi
 const wins=[...document.querySelectorAll('.win')];
 const st={};let z=10;
 wins.forEach(w=>{st[w.id]={open:true,min:false,x:0,y:0};
-  w.insertAdjacentHTML('afterbegin',`<div class="bar"><span data-ico="${w.dataset.ico}"></span><b>${w.dataset.name}</b><span class="ctl"><button class="min" aria-label="Minimize">_</button><button class="x" aria-label="Close">×</button></span></div>`);});
+  w.tabIndex=-1;w.setAttribute('aria-label',w.dataset.name);
+  w.insertAdjacentHTML('afterbegin',`<div class="bar"><span data-ico="${w.dataset.ico}"></span><b>${w.dataset.name}</b><span class="ctl"><button class="min" aria-label="Minimize ${w.dataset.name}">_</button><button class="x" aria-label="Close ${w.dataset.name}">×</button></span></div>`);});
 const tasks=document.getElementById('tasks');
 const focusTask=id=>{const b=tasks.querySelector(`[data-task="${id}"]`);(b&&b.offsetParent?b:document.getElementById('start')).focus();}; /* phones hide the task buttons */
 const render=()=>{
@@ -449,6 +456,10 @@ tasks.addEventListener('click',e=>{const b=e.target.closest('[data-task]');if(!b
   if(!st[id].min&&w.classList.contains('active')){st[id].min=true;w.classList.remove('active');render();}else open(id);});
 
 const wide=matchMedia('(min-width:900px)');
+/* the icons sit left on wide screens and last on phones: keep the DOM, and so Tab, in that order */
+const icons=document.querySelector('.icons'),desk=document.getElementById('desk');
+const placeIcons=()=>wide.matches?desk.prepend(icons):desk.append(icons);
+placeIcons();wide.addEventListener('change',placeIcons);
 let drag=null;
 document.addEventListener('pointerdown',e=>{const bar=e.target.closest('.bar');if(!bar||!wide.matches||e.target.closest('button'))return;
   const w=bar.parentElement;drag={w,sx:e.clientX,sy:e.clientY,ox:st[w.id].x,oy:st[w.id].y};bar.setPointerCapture(e.pointerId);bar.style.cursor='grabbing';});
@@ -462,7 +473,7 @@ const sm=document.getElementById('smenu'),sb=document.getElementById('start');
 const toggle=v=>{sm.hidden=!v;sb.setAttribute('aria-pressed',v);sb.setAttribute('aria-expanded',v);};
 document.getElementById('slist').innerHTML=wins.map(w=>`<li><button data-open="${w.id}"><span data-ico="${w.dataset.ico}"></span>${w.dataset.name.split(' - ')[0]}</button></li>`).join('')
  +`<li><a href="https://github.com/younghwan91/resume/releases/latest/download/resume_en.pdf"><span data-ico="pdf"></span>resume.pdf</a></li>`;
-document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{open(b.dataset.open);if(sm.contains(b))focusTask(b.dataset.open);toggle(false);}));
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{open(b.dataset.open);document.getElementById(b.dataset.open).focus({preventScroll:true});toggle(false);}));
 sb.addEventListener('click',e=>{e.stopPropagation();toggle(sm.hidden);});
 document.addEventListener('click',e=>{if(!sm.hidden&&!sm.contains(e.target))toggle(false);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sm.hidden){toggle(false);sb.focus();}});

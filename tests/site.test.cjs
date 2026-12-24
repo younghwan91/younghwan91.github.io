@@ -136,6 +136,38 @@ test('a stalled font server does not hold back the first paint', async () => {
   await context.close();
 });
 
+test('the layout is fitted again when a web font arrives late', () => withPage(1366, 800, async page => {
+  const runs = await page.evaluate(async () => {
+    await new Promise(r => setTimeout(r, 500)); // let the first layout finish
+    let n = 0;
+    new MutationObserver(() => n++).observe(document.querySelector('.pair'), {attributes: true, attributeFilter: ['style']});
+    document.fonts.dispatchEvent(new Event('loadingdone'));
+    await new Promise(r => setTimeout(r, 300));
+    return n;
+  });
+  assert.ok(runs > 0, 'no refit after the font swap');
+}));
+
+test('the Hangul font request covers every Hangul character on the page', () => withPage(1366, 800, async page => {
+  const [text, urls] = await page.evaluate(() => [document.body.innerText, [...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.href)]);
+  const noto = new URL(urls.find(u => u.includes('Noto'))).searchParams.get('text');
+  const missing = [...new Set(text.match(/[\u3131-\ud7a3]/g))].filter(c => !noto.includes(c));
+  assert.deepEqual(missing, [], 'add these to &text= in the Noto Sans KR links');
+}));
+
+test('window title bars take up their space before the script adds them', async () => {
+  const heights = [];
+  for (const javaScriptEnabled of [false, true]) {
+    const context = await browser.newContext({javaScriptEnabled, viewport: {width: 390, height: 800}});
+    const page = await context.newPage();
+    await page.route(/^https?:/, r => r.abort());
+    await page.goto(PAGE);
+    heights.push((await page.locator('#w-me .menu').boundingBox()).y);
+    await context.close();
+  }
+  assert.equal(heights[0], heights[1]);
+});
+
 test('taskbar icons keep their size when buttons get narrow', () => withPage(844, 390, async page => {
   const widths = await page.locator('#tasks .btn>span').evaluateAll(s => s.map(e => e.offsetWidth));
   assert.deepEqual([...new Set(widths)], [16]);
@@ -166,6 +198,45 @@ test('the page reads without JavaScript', async () => {
   for (const dead of ['#w-timeline', '#start', '.icons button']) assert.equal(await page.locator(dead).first().isVisible(), false, dead);
   await context.close();
 });
+
+test('Tab follows the visual order on phones and laptops', async () => {
+  const first = page => page.evaluate(() => document.querySelector('.desk button').closest('.icons, .win').className);
+  await withPage(390, 800, async page => {
+    assert.match(await first(page), /win/);
+    await page.setViewportSize({width: 1366, height: 800});
+    await page.waitForFunction(() => document.querySelector('.desk').firstElementChild.className === 'icons', null, {timeout: 3000});
+  });
+});
+
+test('opening a window from an icon or the Start menu moves focus into it', () => withPage(1366, 800, async page => {
+  await page.focus('.icons [data-open=w-career]');
+  await page.keyboard.press('Enter');
+  assert.equal(await focused(page), 'w-career');
+  await page.click('#start');
+  await page.focus('#smenu [data-open=w-papers]');
+  await page.keyboard.press('Enter');
+  assert.equal(await focused(page), 'w-papers');
+}));
+
+test('screen readers can tell windows apart and read the timeline', () => withPage(1366, 800, async page => {
+  for (const name of ['papers.txt - Notepad', 'Education']) {
+    const region = page.getByRole('region', {name, exact: true});
+    await region.getByRole('button', {name: `Minimize ${name}`}).waitFor();
+    await region.getByRole('button', {name: `Close ${name}`}).waitFor();
+  }
+  const tree = await page.locator('#tl').ariaSnapshot();
+  for (const part of ['2011 – 2014', '2015 – 2016', '2017 – 2021', '2022 – 2023', '2023 – 2025', '2025 – present', '5 in 2023, 2 in 2024, 3 in 2025']) assert.ok(tree.includes(part), part);
+  assert.equal(await page.locator('[lang=ko]').count(), 2);
+}));
+
+test('inactive title bars are readable', () => withPage(1366, 800, async page => {
+  const worst = await page.locator('.win:not(.active) .bar').first().evaluate(e => {
+    const s = getComputedStyle(e);
+    const lum = c => c.match(/\d+/g).slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+    return Math.min(...s.backgroundImage.match(/rgb\([^)]+\)/g).map(c => (lum(s.color) + .05) / (lum(c) + .05)));
+  });
+  assert.ok(worst >= 4.5, `contrast ${worst.toFixed(2)}:1`);
+}));
 
 test('windows minimize, restore, close and reopen', () => withPage(1366, 800, async page => {
   const visible = () => page.locator('#w-edu').isVisible();
