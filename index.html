@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Younghwan Chae</title>
+<title>Younghwan Chae, PhD · Principal Data Scientist &amp; ML Engineer</title>
+<meta name="description" content="I formulate industrial problems as optimization problems and ship them as production products. Robotic sanding at Doosan Robotics, radar perception at bitsensing, PhD in numerical optimization.">
+<link rel="canonical" href="https://younghwan91.github.io/">
+<link rel="icon" href="docs/images/brand/mark.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://younghwan91.github.io/">
+<meta property="og:title" content="Younghwan Chae, PhD · Principal Data Scientist &amp; ML Engineer">
+<meta property="og:description" content="I formulate industrial problems as optimization problems and ship them as production products. Robotic sanding at Doosan Robotics, radar perception at bitsensing, PhD in numerical optimization.">
+<meta property="og:image" content="https://younghwan91.github.io/me.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Noto Sans KR is limited to the characters in &text= (six Hangul, arrow, bullet): extend it when adding Korean text -->
@@ -426,6 +434,7 @@ wins.forEach(w=>{st[w.id]={open:true,min:false,x:0,y:0};
   w.tabIndex=-1;w.setAttribute('aria-label',w.dataset.name);
   w.insertAdjacentHTML('afterbegin',`<div class="bar"><span data-ico="${w.dataset.ico}"></span><b>${w.dataset.name}</b><span class="ctl"><button class="min" aria-label="Minimize ${w.dataset.name}">_</button><button class="x" aria-label="Close ${w.dataset.name}">×</button></span></div>`);});
 const tasks=document.getElementById('tasks');
+const place=(w,x,y)=>{st[w.id].x=x;st[w.id].y=y;w.style.translate=x||y?`${x}px ${y}px`:'';};
 const focusTask=id=>{const b=tasks.querySelector(`[data-task="${id}"]`);(b&&b.offsetParent?b:document.getElementById('start')).focus();}; /* phones hide the task buttons */
 const render=()=>{
   const held=document.activeElement?.dataset.task; /* the buttons are rebuilt below, so keep keyboard focus */
@@ -435,7 +444,10 @@ const render=()=>{
   paint();window.relayout();};
 const focus=id=>{wins.forEach(w=>w.classList.toggle('active',w.id===id));document.getElementById(id).style.zIndex=++z;};
 const still=matchMedia('(prefers-reduced-motion:reduce)');
-const open=id=>{st[id].open=true;st[id].min=false;focus(id);render();document.getElementById(id).scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'});};
+const open=id=>{const w=document.getElementById(id),r=w.getBoundingClientRect(),shown=Math.min(r.right,innerWidth)-Math.max(r.left,0);
+  if(r.width&&shown<r.width/2)place(w,0,0); /* dragged mostly off screen: bring it home */
+  st[id].open=true;st[id].min=false;focus(id);render();
+  requestAnimationFrame(()=>w.scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'}));}; /* after the relayout render() queued */
 wins.forEach(w=>{
   w.addEventListener('pointerdown',()=>{if(!w.classList.contains('active')){focus(w.id);render();}});
   w.querySelector('.min').addEventListener('click',()=>{st[w.id].min=true;w.classList.remove('active');render();focusTask(w.id);});
@@ -451,11 +463,11 @@ placeIcons();wide.addEventListener('change',placeIcons);
 let drag=null;
 document.addEventListener('pointerdown',e=>{const bar=e.target.closest('.bar');if(!bar||!wide.matches||e.target.closest('button'))return;
   const w=bar.parentElement;drag={w,sx:e.clientX,sy:e.clientY,ox:st[w.id].x,oy:st[w.id].y};bar.setPointerCapture(e.pointerId);bar.style.cursor='grabbing';});
-document.addEventListener('pointermove',e=>{if(!drag)return;const s=st[drag.w.id];
-  s.x=drag.ox+e.clientX-drag.sx;s.y=Math.max(drag.oy+e.clientY-drag.sy,-drag.w.offsetTop+4);drag.w.style.translate=`${s.x}px ${s.y}px`;});
+document.addEventListener('pointermove',e=>{if(!drag)return;
+  place(drag.w,drag.ox+e.clientX-drag.sx,Math.max(drag.oy+e.clientY-drag.sy,-drag.w.offsetTop+4));});
 const end=()=>{if(drag){drag.w.querySelector('.bar').style.cursor='';drag=null;}};
 document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
-wide.addEventListener('change',()=>wins.forEach(w=>{st[w.id].x=st[w.id].y=0;w.style.translate='';}));
+wide.addEventListener('change',()=>wins.forEach(w=>place(w,0,0)));
 
 const sm=document.getElementById('smenu'),sb=document.getElementById('start');
 const toggle=v=>{sm.hidden=!v;sb.setAttribute('aria-pressed',v);sb.setAttribute('aria-expanded',v);};
