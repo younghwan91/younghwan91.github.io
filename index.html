@@ -6,8 +6,10 @@
 <title>Younghwan Chae</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet"><style>#w-timeline,.task,.icons button{display:none!important}</style></noscript>
+<!-- Noto Sans KR is limited to the characters in &text= (six Hangul, arrow, bullet): extend it when adding Korean text -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap&text=%EC%B1%84%EC%98%81%ED%99%98%EC%9D%B4%EB%A0%A5%EC%84%9C%E2%86%92%E2%96%A0" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap&text=%EC%B1%84%EC%98%81%ED%99%98%EC%9D%B4%EB%A0%A5%EC%84%9C%E2%86%92%E2%96%A0" rel="stylesheet"><style>#w-timeline,.task,.icons button{display:none!important}</style></noscript>
 <style>
 /* VOICE occasion: a personal résumé homepage, playful but tidy enough for a recruiter
    IDEA a late-90s desktop: the résumé is a set of program windows on a teal screen
@@ -39,6 +41,7 @@ img{max-width:100%;display:block}
 .win{display:flex;flex-direction:column}
 .win>.well{flex:1}
 .win.gone{display:none}
+.win:not(:has(>.bar))::before{content:"";height:32px} /* room for the title bar the script adds */
 .contact{margin-top:14px;padding-top:12px;border-top:1px dashed var(--sh)}
 .bar{display:flex;align-items:center;gap:6px;padding:3px 3px 3px 5px;background:linear-gradient(90deg,#808080,#b5b5b5);color:#dfdfdf;font:600 16px/1 "IBM Plex Sans","Noto Sans KR",sans-serif;user-select:none}
 .win.active .bar{background:linear-gradient(90deg,var(--nav),#1084d0);color:#fff}
@@ -419,7 +422,7 @@ document.getElementById('tlNow').textContent='Now: '+now.toLocaleDateString('en-
  window.relayout=all;
  const ro=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w!==lastW){lastW=w;all();}});
  const mn=document.querySelector('.main');if(mn)ro.observe(mn);
- m9.addEventListener('change',all);m10.addEventListener('change',all);addEventListener('load',all);document.fonts&&document.fonts.ready.then(all);
+ m9.addEventListener('change',all);m10.addEventListener('change',all);addEventListener('load',all);document.fonts.ready.then(all);document.fonts.addEventListener('loadingdone',all);
  document.querySelectorAll('img').forEach(i=>i.complete||i.addEventListener('load',all,{once:true}));}
 
 /* relayout once the portrait loads */

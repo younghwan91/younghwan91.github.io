@@ -136,6 +136,38 @@ test('a stalled font server does not hold back the first paint', async () => {
   await context.close();
 });
 
+test('the layout is fitted again when a web font arrives late', () => withPage(1366, 800, async page => {
+  const runs = await page.evaluate(async () => {
+    await new Promise(r => setTimeout(r, 500)); // let the first layout finish
+    let n = 0;
+    new MutationObserver(() => n++).observe(document.querySelector('.pair'), {attributes: true, attributeFilter: ['style']});
+    document.fonts.dispatchEvent(new Event('loadingdone'));
+    await new Promise(r => setTimeout(r, 300));
+    return n;
+  });
+  assert.ok(runs > 0, 'no refit after the font swap');
+}));
+
+test('the Hangul font request covers every Hangul character on the page', () => withPage(1366, 800, async page => {
+  const [text, urls] = await page.evaluate(() => [document.body.innerText, [...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.href)]);
+  const noto = new URL(urls.find(u => u.includes('Noto'))).searchParams.get('text');
+  const missing = [...new Set(text.match(/[\u3131-\ud7a3]/g))].filter(c => !noto.includes(c));
+  assert.deepEqual(missing, [], 'add these to &text= in the Noto Sans KR links');
+}));
+
+test('window title bars take up their space before the script adds them', async () => {
+  const heights = [];
+  for (const javaScriptEnabled of [false, true]) {
+    const context = await browser.newContext({javaScriptEnabled, viewport: {width: 390, height: 800}});
+    const page = await context.newPage();
+    await page.route(/^https?:/, r => r.abort());
+    await page.goto(PAGE);
+    heights.push((await page.locator('#w-me .menu').boundingBox()).y);
+    await context.close();
+  }
+  assert.equal(heights[0], heights[1]);
+});
+
 test('taskbar icons keep their size when buttons get narrow', () => withPage(844, 390, async page => {
   const widths = await page.locator('#tasks .btn>span').evaluateAll(s => s.map(e => e.offsetWidth));
   assert.deepEqual([...new Set(widths)], [16]);
