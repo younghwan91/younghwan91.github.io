@@ -6,7 +6,8 @@
 <title>Younghwan Chae</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet"><style>#w-timeline,.task,.icons button{display:none!important}</style></noscript>
 <style>
 /* VOICE occasion: a personal résumé homepage, playful but tidy enough for a recruiter
    IDEA a late-90s desktop: the résumé is a set of program windows on a teal screen
@@ -121,6 +122,7 @@ h2 .logo{display:inline-grid;vertical-align:middle;margin-right:10px}
 #start svg{width:18px;height:18px}
 #tasks{flex:1;display:flex;gap:4px;overflow:hidden}
 #tasks .btn{flex:0 1 150px;height:36px;padding:0 8px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tasks .btn span{flex:none}
 #tasks svg{width:16px;height:16px;flex:none}
 #clock{padding:9px 12px;border:1px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);white-space:nowrap}
 #smenu{position:fixed;left:4px;bottom:46px;z-index:1000;display:flex;background:var(--face);border:1px solid;border-color:var(--lt) var(--dk) var(--dk) var(--lt);box-shadow:inset -1px -1px var(--sh),inset 1px 1px var(--hi);max-height:calc(100svh - 56px);overflow:auto}
@@ -141,6 +143,7 @@ h2 .logo{display:inline-grid;vertical-align:middle;margin-right:10px}
 .bar{cursor:grab;touch-action:none}
 }
 @media(min-width:1000px){.job:has(.shots){grid-template-columns:minmax(0,1fr) minmax(260px,460px)}.job.cols{grid-template-columns:1fr 1fr}}
+@media(min-width:900px) and (max-height:880px){.icons{position:static}}
 @media(max-width:899px){.icons{order:99;justify-content:center}}
 @media(max-width:999px){
 .tl{grid-template-columns:minmax(0,1fr);gap:2px}
@@ -152,6 +155,21 @@ h2 .logo{display:inline-grid;vertical-align:middle;margin-right:10px}
 body{font-size:16px}
 #tasks{display:none}
 .task{justify-content:space-between}
+}
+@media(forced-colors:active){.dot,.legend i,.seg{forced-color-adjust:none}}
+@media print{
+body{background:none;padding:0}
+.task,.icons,.ctl,.menu,.cur{display:none!important}
+.desk,.main,.win{display:block}
+.desk{padding:0}
+.win{margin-bottom:14px;box-shadow:none;translate:none!important}
+.win.gone{display:none}
+.job,.pair{grid-template-columns:minmax(0,1fr)!important}
+.bar,.win.active .bar{background:none;color:#000;break-after:avoid}
+#w-timeline{break-inside:avoid}
+h2,h3{break-after:avoid}
+figure,li{break-inside:avoid}
+.seg,.dot,.legend i,.logo{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
 @media(prefers-reduced-motion:reduce){.cur,.seg.now::after{animation:none}}
 </style>
@@ -313,7 +331,15 @@ body{font-size:16px}
   </section>
   </div>
   <section class="win" id="w-skills" data-ico="gear" data-name="Skills - Control Panel">
-    <div class="well skills" id="sk"></div>
+    <div class="well skills">
+      <div><h3>Optimization</h3><div class="chips"><span>Problem formulation</span><span>Constrained QP</span><span>Combinatorial optimization</span><span>Stochastic line search</span><span>Multi-fidelity surrogates</span><span>Surrogate-based optimization</span><span>Bayesian optimization</span><span>Coverage path planning</span></div></div>
+      <div><h3>ML &amp; perception</h3><div class="chips"><span>PyTorch</span><span>TensorRT</span><span>CUDA</span><span>RF-DETR</span><span>YOLO</span><span>SAM</span><span>PV-RCNN</span><span>CenterPoint</span><span>OpenCV</span><span>MediaPipe</span></div></div>
+      <div><h3>Simulation</h3><div class="chips"><span>FEM (CalculiX)</span><span>NVIDIA PhysicsNeMo</span><span>NVIDIA Newton</span><span>NVIDIA Cosmos</span><span>MuJoCo</span><span>Reinforcement learning</span></div></div>
+      <div><h3>LLM &amp; agents</h3><div class="chips"><span>Tool orchestration</span><span>Agentic skill</span><span>MCP server</span><span>Hybrid RAG</span><span>OWL/RDF ontology</span></div></div>
+      <div><h3>Sensors</h3><div class="chips"><span>4D imaging radar</span><span>Camera</span><span>LiDAR</span><span>IMU</span><span>Kalman / IMM</span><span>Calibration</span></div></div>
+      <div><h3>Code &amp; tools</h3><div class="chips"><span>Python</span><span>C/C++</span><span>SQL</span><span>Docker</span><span>Airflow</span><span>PostgreSQL</span><span>GitHub Actions</span></div></div>
+      <div><h3>Languages</h3><div class="chips"><span>Korean (native)</span><span>English (fluent)</span></div></div>
+    </div>
   </section>
   </div>
 </main>
@@ -365,16 +391,6 @@ tl+=`<div class="ax0"></div><div class="axis">${ticks}</div>`;
 document.getElementById('tl').innerHTML=tl;document.getElementById('tl').style.setProperty('--yrs',A1-A0);
 document.getElementById('tlNow').textContent='Now: '+now.toLocaleDateString('en-US',{month:'short',year:'numeric'});
 
-const SK=[
-['Optimization','Problem formulation','Constrained QP','Combinatorial optimization','Stochastic line search','Multi-fidelity surrogates','Surrogate-based optimization','Bayesian optimization','Coverage path planning'],
-['ML & perception','PyTorch','TensorRT','CUDA','RF-DETR','YOLO','SAM','PV-RCNN','CenterPoint','OpenCV','MediaPipe'],
-['Simulation','FEM (CalculiX)','NVIDIA PhysicsNeMo','NVIDIA Newton','NVIDIA Cosmos','MuJoCo','Reinforcement learning'],
-['LLM & agents','Tool orchestration','Agentic skill','MCP server','Hybrid RAG','OWL/RDF ontology'],
-['Sensors','4D imaging radar','Camera','LiDAR','IMU','Kalman / IMM','Calibration'],
-['Code & tools','Python','C/C++','SQL','Docker','Airflow','PostgreSQL','GitHub Actions'],
-['Languages','Korean (native)','English (fluent)']];
-document.getElementById('sk').innerHTML=SK.map(([h,...xs])=>`<div><h3>${h}</h3><div class="chips">${xs.map(x=>`<span>${x}</span>`).join('')}</div></div>`).join('');
-
 /* adaptive layout: no gaps at any width
    .two  : side-by-side images share one height (widths follow aspect ratios)
    .pair : two windows in a row; the split moves until both end level
@@ -423,7 +439,8 @@ const render=()=>{
   if(held)focusTask(held);
   paint();window.relayout&&window.relayout();};
 const focus=id=>{wins.forEach(w=>w.classList.toggle('active',w.id===id));document.getElementById(id).style.zIndex=++z;};
-const open=id=>{st[id].open=true;st[id].min=false;focus(id);render();document.getElementById(id).scrollIntoView({block:'nearest',behavior:'smooth'});};
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const open=id=>{st[id].open=true;st[id].min=false;focus(id);render();document.getElementById(id).scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'});};
 wins.forEach(w=>{
   w.addEventListener('pointerdown',()=>{if(!w.classList.contains('active')){focus(w.id);render();}});
   w.querySelector('.min').addEventListener('click',e=>{e.stopPropagation();st[w.id].min=true;w.classList.remove('active');render();focusTask(w.id);});
