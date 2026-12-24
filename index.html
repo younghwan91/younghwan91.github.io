@@ -18,6 +18,7 @@
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+html{overflow-x:hidden;scroll-padding-bottom:52px}
 body{background:var(--desk);color:var(--ink);font:17px/1.6 "IBM Plex Sans","Noto Sans KR",sans-serif;overflow-x:clip;padding-bottom:48px}
 button{font:inherit;color:inherit}
 a{color:var(--link)}
@@ -38,7 +39,7 @@ img{max-width:100%;display:block}
 .win>.well{flex:1}
 .win.gone{display:none}
 .contact{margin-top:14px;padding-top:12px;border-top:1px dashed var(--sh)}
-.bar{display:flex;align-items:center;gap:6px;padding:3px 3px 3px 5px;background:linear-gradient(90deg,#808080,#b5b5b5);color:#dfdfdf;font:600 16px/1 "IBM Plex Sans","Noto Sans KR",sans-serif;user-select:none;touch-action:none}
+.bar{display:flex;align-items:center;gap:6px;padding:3px 3px 3px 5px;background:linear-gradient(90deg,#808080,#b5b5b5);color:#dfdfdf;font:600 16px/1 "IBM Plex Sans","Noto Sans KR",sans-serif;user-select:none}
 .win.active .bar{background:linear-gradient(90deg,var(--nav),#1084d0);color:#fff}
 .bar b{flex:1;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-block:4px}
 .bar svg{width:16px;height:16px;flex:none}
@@ -137,15 +138,18 @@ h2 .logo{display:inline-grid;vertical-align:middle;margin-right:10px}
 .main{grid-column:2}
 .pair{grid-template-columns:minmax(0,.3fr) minmax(0,.7fr)}
 .canvas img{max-width:340px;aspect-ratio:4/5}
-.bar{cursor:grab}
+.bar{cursor:grab;touch-action:none}
 }
 @media(min-width:1000px){.job:has(.shots){grid-template-columns:minmax(0,1fr) minmax(260px,460px)}.job.cols{grid-template-columns:1fr 1fr}}
 @media(max-width:899px){.icons{order:99;justify-content:center}}
-@media(max-width:600px){
-body{font-size:16px}
+@media(max-width:999px){
 .tl{grid-template-columns:minmax(0,1fr);gap:2px}
 .tl .ax0{display:none}
 .tl .trk{margin-bottom:8px}
+}
+@media(max-width:360px){.axis span:nth-child(even){display:none}}
+@media(max-width:600px){
+body{font-size:16px}
 #tasks{display:none}
 .task{justify-content:space-between}
 }
@@ -314,13 +318,12 @@ body{font-size:16px}
   </div>
 </main>
 
-<div id="smenu" hidden>
-  <div class="rail">younghwan91</div>
-  <ul id="slist"></ul>
-</div>
-
 <nav class="task" aria-label="Taskbar">
   <button class="btn" id="start" aria-expanded="false" aria-controls="smenu"><span data-ico="chart"></span>Start</button>
+  <div id="smenu" hidden>
+    <div class="rail">younghwan91</div>
+    <ul id="slist"></ul>
+  </div>
   <div id="tasks"></div>
   <span id="clock"></span>
 </nav>
@@ -412,16 +415,19 @@ const st={};let z=10;
 wins.forEach(w=>{st[w.id]={open:true,min:false,x:0,y:0};
   w.insertAdjacentHTML('afterbegin',`<div class="bar"><span data-ico="${w.dataset.ico}"></span><b>${w.dataset.name}</b><span class="ctl"><button class="min" aria-label="Minimize">_</button><button class="x" aria-label="Close">×</button></span></div>`);});
 const tasks=document.getElementById('tasks');
+const focusTask=id=>{const b=tasks.querySelector(`[data-task="${id}"]`);(b&&b.offsetParent?b:document.getElementById('start')).focus();}; /* phones hide the task buttons */
 const render=()=>{
+  const held=document.activeElement?.dataset.task; /* the buttons are rebuilt below, so keep keyboard focus */
   wins.forEach(w=>w.classList.toggle('gone',!st[w.id].open||st[w.id].min));
   tasks.innerHTML=wins.filter(w=>st[w.id].open).map(w=>`<button class="btn" data-task="${w.id}" aria-pressed="${w.classList.contains('active')&&!st[w.id].min}"><span data-ico="${w.dataset.ico}"></span>${w.dataset.name.split(' - ')[0]}</button>`).join('');
+  if(held)focusTask(held);
   paint();window.relayout&&window.relayout();};
 const focus=id=>{wins.forEach(w=>w.classList.toggle('active',w.id===id));document.getElementById(id).style.zIndex=++z;};
 const open=id=>{st[id].open=true;st[id].min=false;focus(id);render();document.getElementById(id).scrollIntoView({block:'nearest',behavior:'smooth'});};
 wins.forEach(w=>{
   w.addEventListener('pointerdown',()=>{if(!w.classList.contains('active')){focus(w.id);render();}});
-  w.querySelector('.min').addEventListener('click',e=>{e.stopPropagation();st[w.id].min=true;w.classList.remove('active');render();});
-  w.querySelector('.x').addEventListener('click',e=>{e.stopPropagation();st[w.id].open=false;w.classList.remove('active');render();});});
+  w.querySelector('.min').addEventListener('click',e=>{e.stopPropagation();st[w.id].min=true;w.classList.remove('active');render();focusTask(w.id);});
+  w.querySelector('.x').addEventListener('click',e=>{e.stopPropagation();st[w.id].open=false;w.classList.remove('active');render();focusTask(w.id);});});
 tasks.addEventListener('click',e=>{const b=e.target.closest('[data-task]');if(!b)return;const id=b.dataset.task,w=document.getElementById(id);
   if(!st[id].min&&w.classList.contains('active')){st[id].min=true;w.classList.remove('active');render();}else open(id);});
 
@@ -439,10 +445,10 @@ const sm=document.getElementById('smenu'),sb=document.getElementById('start');
 const toggle=v=>{sm.hidden=!v;sb.setAttribute('aria-pressed',v);sb.setAttribute('aria-expanded',v);};
 document.getElementById('slist').innerHTML=wins.map(w=>`<li><button data-open="${w.id}"><span data-ico="${w.dataset.ico}"></span>${w.dataset.name.split(' - ')[0]}</button></li>`).join('')
  +`<li><a href="https://github.com/younghwan91/resume/releases/latest/download/resume_en.pdf"><span data-ico="pdf"></span>resume.pdf</a></li>`;
-document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{open(b.dataset.open);toggle(false);}));
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{open(b.dataset.open);if(sm.contains(b))focusTask(b.dataset.open);toggle(false);}));
 sb.addEventListener('click',e=>{e.stopPropagation();toggle(sm.hidden);});
 document.addEventListener('click',e=>{if(!sm.hidden&&!sm.contains(e.target))toggle(false);});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sm.hidden){toggle(false);sb.focus();}});
 
 const clock=document.getElementById('clock');
 const tick=()=>{clock.textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});};

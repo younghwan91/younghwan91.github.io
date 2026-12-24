@@ -6,6 +6,7 @@ New here? Start with the [README](../README.md).
 - [Repository Layout](#repository-layout)
 - [Desktop Windows](#desktop-windows)
 - [Research Figure Script](#research-figure-script)
+- [Tests](#tests)
 <!-- /toc -->
 
 ## Repository Layout
@@ -14,6 +15,7 @@ New here? Start with the [README](../README.md).
 |------|---------|
 | [`index.html`](../index.html) | Single-page desktop UI, styles, and interactive window logic |
 | [`tools/make_figures.py`](../tools/make_figures.py) | Script that generates research/perception figure PNGs |
+| [`tests/site.test.cjs`](../tests/site.test.cjs) | Browser checks for the layout and window behaviour, run by the `Test` workflow |
 | [`.nojekyll`](../.nojekyll) | Disables Jekyll processing on GitHub Pages |
 | [`robots.txt`](../robots.txt) | Crawler configuration |
 | `me.jpg`, `w_*.jpg`, `r_*.png`, `logo_*` | Portrait, work, figure, and employer logo assets |
@@ -43,3 +45,13 @@ On viewports `>= 900px`, window title bars can be dragged to reposition windows;
 - `a_goals.png` — GOALS derivative-only 1-D line-search surrogate on noisy mini-batch loss (committed as [`r_goals.png`](../r_goals.png))
 - `a_subdim.png` — 1-D quadratic subspace surrogate on the 2-D Ackley function (committed as [`r_subdim.png`](../r_subdim.png))
 - `a_sensors.png` — Cantilever beam FEM stress mesh with spring supports and selected sensor nodes (committed as [`r_sensors.png`](../r_sensors.png))
+
+## Tests
+
+[`tests/site.test.cjs`](../tests/site.test.cjs) opens `index.html` in headless Chromium and checks the layout at nine widths, window actions, dragging and keyboard focus. The site itself needs none of this; install Playwright only to run the checks (Node.js 20 or later):
+
+```bash
+npm install --no-save --no-package-lock playwright@1.66.1
+npx playwright install chromium
+node --test tests/site.test.cjs
+```
