@@ -14,9 +14,9 @@
 /* VOICE occasion: a personal résumé homepage, playful but tidy enough for a recruiter
    IDEA a late-90s desktop: the résumé is a set of program windows on a teal screen
    PICTURE me.bmp (the portrait) beside timeline.exe, the career drawn at true time scale with papers and patents as marks
-   COLOUR desktop teal #008080, window grey #c0c0c0, title navy→blue, one colour per employer
-   TYPE Pixelify Sans for chrome and headings + VT323 for text, Nanum Gothic Coding for Hangul
-   LAYOUT laptop: icon rail, photo+about on top, timeline across, career right with contact/education/papers left, skills across; phone: windows stacked, icons last */
+   COLOUR desktop teal #008080, window grey #c0c0c0, title navy→blue, one hue per organisation, shaded by role (bitsensing: blue, teal)
+   TYPE IBM Plex Sans throughout, Noto Sans KR for Hangul
+   LAYOUT laptop: icon rail left; photo + about (with contact) on top, then open source, timeline and career across, education + papers side by side, skills across; phone: windows stacked, icons last */
 :root{color-scheme:light;--desk:#008080;--face:#c0c0c0;--hi:#fff;--lt:#dfdfdf;--sh:#808080;--dk:#000;--ink:#000;--nav:#000080;--link:#0000ee;--up00:#ddd6fe;--up0:#a78bfa;--up:#7c3aed;--bs1:#2563eb;--bs2:#0d9488;--dr:#c2410c;--mark:#ffd84a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -365,7 +365,7 @@ gear:["....kkkk....","..k.kGGk.k..",".kGkGGGGkGk.","..kGGGGGGk..","kkGGGkkGGGkk"
 const pix=n=>{let r='';ICONS[n].forEach((row,y)=>[...row].forEach((ch,x)=>{if(PAL[ch])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL[ch]}"/>`}));return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
 const paint=()=>document.querySelectorAll('span[data-ico]').forEach(e=>{if(!e.firstChild)e.innerHTML=pix(e.dataset.ico)});
 
-/* timeline: years as decimals, axis 2015 → 2027 */
+/* timeline: years as decimals, axis 2011 → 2027 or later */
 const now=new Date(),NOW=now.getFullYear()+now.getMonth()/12;
 const A0=2011,A1=Math.max(2027,Math.ceil(NOW+.2)),pct=t=>((t-A0)/(A1-A0)*100).toFixed(2)+'%';
 const ROWS=[
