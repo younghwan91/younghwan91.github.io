@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Younghwan Chae</title>
+<title>Younghwan Chae, PhD · Principal Data Scientist &amp; ML Engineer</title>
+<meta name="description" content="I formulate industrial problems as optimization problems and ship them as production products. Robotic sanding at Doosan Robotics, radar perception at bitsensing, PhD in numerical optimization.">
+<link rel="canonical" href="https://younghwan91.github.io/">
+<link rel="icon" href="docs/images/brand/mark.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://younghwan91.github.io/">
+<meta property="og:title" content="Younghwan Chae, PhD · Principal Data Scientist &amp; ML Engineer">
+<meta property="og:description" content="I formulate industrial problems as optimization problems and ship them as production products. Robotic sanding at Doosan Robotics, radar perception at bitsensing, PhD in numerical optimization.">
+<meta property="og:image" content="https://younghwan91.github.io/me.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Noto Sans KR is limited to the characters in &text= (six Hangul, arrow, bullet): extend it when adding Korean text -->
@@ -14,11 +22,10 @@
 /* VOICE occasion: a personal résumé homepage, playful but tidy enough for a recruiter
    IDEA a late-90s desktop: the résumé is a set of program windows on a teal screen
    PICTURE me.bmp (the portrait) beside timeline.exe, the career drawn at true time scale with papers and patents as marks
-   COLOUR desktop teal #008080, window grey #c0c0c0, title navy→blue, one colour per employer
-   TYPE Pixelify Sans for chrome and headings + VT323 for text, Nanum Gothic Coding for Hangul
-   LAYOUT laptop: icon rail, photo+about on top, timeline across, career right with contact/education/papers left, skills across; phone: windows stacked, icons last */
+   COLOUR desktop teal #008080, window grey #c0c0c0, title navy→blue, one hue per organisation, shaded by role (bitsensing: blue, teal)
+   TYPE IBM Plex Sans throughout, Noto Sans KR for Hangul
+   LAYOUT laptop: icon rail left; photo + about (with contact) on top, then open source, timeline and career across, education + papers side by side, skills across; phone: windows stacked, icons last */
 :root{color-scheme:light;--desk:#008080;--face:#c0c0c0;--hi:#fff;--lt:#dfdfdf;--sh:#808080;--dk:#000;--ink:#000;--nav:#000080;--link:#0000ee;--up00:#ddd6fe;--up0:#a78bfa;--up:#7c3aed;--bs1:#2563eb;--bs2:#0d9488;--dr:#c2410c;--mark:#ffd84a}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 html{overflow-x:hidden;scroll-padding-bottom:52px}
@@ -31,7 +38,7 @@ img{max-width:100%;display:block}
 .well a:focus-visible,.status a:focus-visible{outline:2px solid #000;outline-offset:1px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .desk{max-width:1720px;margin:0 auto;padding:20px max(16px,3vw) 28px;display:grid;gap:18px;align-items:start}
-.main{display:flex;flex-direction:column;gap:18px;min-width:0}
+.main{display:flex;flex-direction:column;gap:18px}
 .pair{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);align-items:stretch}
 .icons{display:flex;flex-wrap:wrap;gap:4px}
 .dico{display:flex;flex-direction:column;align-items:center;gap:4px;width:88px;min-height:76px;padding:5px 2px;background:none;border:0;cursor:pointer;color:#fff;text-decoration:none;font:15px/1.15 "IBM Plex Sans","Noto Sans KR",sans-serif;text-align:center}
@@ -46,7 +53,7 @@ img{max-width:100%;display:block}
 .win:not(:has(>.bar))::before{content:"";height:32px} /* room for the title bar the script adds */
 .contact{margin-top:14px;padding-top:12px;border-top:1px dashed var(--sh)}
 .bar{display:flex;align-items:center;gap:6px;padding:3px 3px 3px 5px;background:linear-gradient(90deg,#5a5a5a,#757575);color:#fff;font:600 16px/1 "IBM Plex Sans","Noto Sans KR",sans-serif;user-select:none}
-.win.active .bar{background:linear-gradient(90deg,var(--nav),#1084d0);color:#fff}
+.win.active .bar{background:linear-gradient(90deg,var(--nav),#1084d0)}
 .bar b{flex:1;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-block:4px}
 .bar svg{width:16px;height:16px;flex:none}
 .ctl{display:flex;gap:2px}
@@ -54,7 +61,6 @@ img{max-width:100%;display:block}
 .btn:active,.btn[aria-pressed=true],.ctl button:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 1px 1px var(--sh),inset -1px -1px var(--lt)}
 .ctl button{width:30px;height:26px;padding:0;color:#000;font:700 15px/1 "IBM Plex Sans","Noto Sans KR",sans-serif}
 .menu{display:flex;gap:16px;padding:4px 8px 3px;font:15px/1 "IBM Plex Sans","Noto Sans KR",sans-serif}
-.menu u{text-decoration:underline}
 .well{background:#fff;border:1px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);box-shadow:inset 1px 1px var(--dk);padding:12px 14px}
 .status{display:flex;gap:3px;margin-top:3px;font:14px/1 "IBM Plex Sans","Noto Sans KR",sans-serif}
 .status span{flex:1;padding:5px 6px;border:1px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -78,17 +84,12 @@ li::marker{content:"■ ";font-size:.6em;color:#555}
 .logo{flex:none;display:grid;place-items:center;width:84px;height:36px;padding:4px 6px;background:#fff;border:1px solid #000;box-shadow:2px 2px 0 #000}
 .logo.dark{background:#0b1033}
 .logo svg{width:24px;height:24px}
-.logo img{display:block;width:100%;height:28px;object-fit:contain}
+.logo img{width:100%;height:28px;object-fit:contain}
 h2 .logo{display:inline-grid;vertical-align:middle;margin-right:10px}
-#w-career h2{margin-top:16px;padding-top:14px;border-top:1px solid var(--sh)}
-#w-career h2:first-child{margin-top:0;padding-top:0;border:0}
+#w-career h2{padding-top:14px;border-top:1px solid var(--sh)}
+#w-career h2:first-child{padding-top:0;border:0}
 .job{display:grid;gap:8px 22px;align-items:start;margin-bottom:6px}
 .shots{display:grid;gap:10px;margin:4px 0;max-width:640px}
-.row2{grid-template-columns:repeat(auto-fit,minmax(min(100%,25em),1fr));margin-top:10px}
-.row2 img{aspect-ratio:3/2;object-fit:cover}
-.row2.fit{grid-template-columns:minmax(0,1.86fr) minmax(0,1.19fr);align-items:start}
-.row2.fit img{aspect-ratio:auto;object-fit:contain}
-@media(max-width:700px){.row2.fit{grid-template-columns:minmax(0,1fr)}}
 .two{display:flex;gap:10px;align-items:flex-start}
 .two>figure{flex:1 1 0}
 .role{margin:2px 0 8px;font:15px/1.3 "IBM Plex Sans","Noto Sans KR",sans-serif;color:#444;max-width:none}
@@ -96,10 +97,10 @@ h2 .logo{display:inline-grid;vertical-align:middle;margin-right:10px}
 #w-career li b{font-weight:normal;background:#ffffe1;padding:0 2px}
 #w-career h3:first-child{margin-top:0}
 .shots figure{margin:0;padding:4px;background:var(--face);border:1px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh)}
-.shots img,.shots svg{display:block;width:100%;height:auto;border:1px solid #000;background:#fff}
+.shots img{width:100%;height:auto;border:1px solid #000;background:#fff}
 .shots figcaption{font:14px/1.3 "IBM Plex Sans","Noto Sans KR",sans-serif;padding:5px 2px 1px;color:#222}
 .tl .lb b{display:block;font-weight:600}
-.trk{position:relative;height:30px;background:repeating-linear-gradient(90deg,#e6e6e6 0 1px,transparent 1px calc(100%/var(--yrs,12)))}
+.trk{position:relative;height:30px;background:repeating-linear-gradient(90deg,#e6e6e6 0 1px,transparent 1px calc(100%/var(--yrs)))}
 .seg{position:absolute;top:4px;bottom:4px;border:2px solid #000;box-shadow:2px 2px 0 #000}
 .seg.now::after{content:"";position:absolute;right:-6px;top:-2px;bottom:-2px;width:4px;background:#000;animation:blink 1.06s steps(1) infinite}
 .dot{position:absolute;width:10px;height:10px;border:1px solid #000;background:var(--mark);transform:translateX(-50%)}
@@ -118,7 +119,6 @@ h2 .logo{display:inline-grid;vertical-align:middle;margin-right:10px}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chips span{padding:2px 8px;background:var(--face);border:1px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);font-size:14px;line-height:1.4;white-space:nowrap}
 .oss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr));gap:4px 22px}
-.oss h2{margin-top:0}
 .oss .note{grid-column:1/-1}
 .oss code{font:inherit;background:#ffffe1;padding:0 2px}
 .skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24em),1fr));gap:4px 22px}
@@ -141,19 +141,20 @@ h2 .logo{display:inline-grid;vertical-align:middle;margin-right:10px}
 #smenu svg{width:26px;height:26px}
 @media(min-width:900px){
 .desk{grid-template-columns:96px minmax(0,1fr)}
-.icons{grid-column:1;flex-direction:column;align-self:start;position:sticky;top:12px}
+.icons{grid-column:1;flex-direction:column;position:sticky;top:12px}
 .main{grid-column:2}
 .pair{grid-template-columns:minmax(0,.3fr) minmax(0,.7fr)}
 .canvas img{max-width:340px;aspect-ratio:4/5}
 .bar{cursor:grab;touch-action:none}
 }
-@media(min-width:1000px){.job:has(.shots){grid-template-columns:minmax(0,1fr) minmax(260px,460px)}.job.cols{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.job:has(.shots){grid-template-columns:minmax(0,1fr) minmax(260px,460px)}}
 @media(min-width:900px) and (max-height:880px){.icons{position:static}}
 @media(max-width:899px){.icons{order:99;justify-content:center}}
 @media(max-width:999px){
 .tl{grid-template-columns:minmax(0,1fr);gap:2px}
 .tl .ax0{display:none}
 .tl .trk{margin-bottom:8px}
+.axis span:first-child{transform:translateX(calc(-50% + 5px))} /* clear of the window border */
 }
 @media(max-width:360px){.axis span:nth-child(even){display:none}}
 @media(max-width:600px){
@@ -168,7 +169,6 @@ body{background:none;padding:0}
 .desk,.main,.win{display:block}
 .desk{padding:0}
 .win{margin-bottom:14px;box-shadow:none;translate:none!important}
-.win.gone{display:none}
 .job,.pair{grid-template-columns:minmax(0,1fr)!important}
 .bar,.win.active .bar{background:none;color:#000;break-after:avoid}
 #w-timeline{break-inside:avoid}
@@ -198,7 +198,7 @@ figure,li{break-inside:avoid}
   <div class="pair">
   <section class="win" id="w-me" data-ico="img" data-name="me.bmp - Paint">
     <div class="menu" aria-hidden="true"><span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>V</u>iew</span><span><u>I</u>mage</span></div>
-    <div class="canvas"><img id="photo" src="me.jpg" alt="Portrait of Younghwan Chae" width="360" height="360"></div>
+    <div class="canvas"><img src="me.jpg" alt="Portrait of Younghwan Chae" width="360" height="360"></div>
     <div class="status"><span>480 × 480 · true color</span><span>Taken 2022</span></div>
   </section>
   <section class="win" id="w-about" data-ico="doc" data-name="about.txt - Notepad">
@@ -374,7 +374,7 @@ gear:["....kkkk....","..k.kGGk.k..",".kGkGGGGkGk.","..kGGGGGGk..","kkGGGkkGGGkk"
 const pix=n=>{let r='';ICONS[n].forEach((row,y)=>[...row].forEach((ch,x)=>{if(PAL[ch])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL[ch]}"/>`}));return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
 const paint=()=>document.querySelectorAll('span[data-ico]').forEach(e=>{if(!e.firstChild)e.innerHTML=pix(e.dataset.ico)});
 
-/* timeline: years as decimals, axis 2015 → 2027 */
+/* timeline: years as decimals, axis 2011 → 2027 or later */
 const now=new Date(),NOW=now.getFullYear()+now.getMonth()/12;
 const A0=2011,A1=Math.max(2027,Math.ceil(NOW+.2)),pct=t=>((t-A0)/(A1-A0)*100).toFixed(2)+'%';
 const ROWS=[
@@ -424,12 +424,9 @@ document.getElementById('tlNow').textContent='Now: '+now.toLocaleDateString('en-
  let raf=0,lastW=0;const all=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{two();jobs.forEach(fitJob);pairs.forEach(fitPair);});};
  window.relayout=all;
  const ro=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w!==lastW){lastW=w;all();}});
- const mn=document.querySelector('.main');if(mn)ro.observe(mn);
+ ro.observe(document.querySelector('.main'));
  m9.addEventListener('change',all);m10.addEventListener('change',all);addEventListener('load',all);document.fonts.ready.then(all);document.fonts.addEventListener('loadingdone',all);
  document.querySelectorAll('img').forEach(i=>i.complete||i.addEventListener('load',all,{once:true}));}
-
-/* relayout once the portrait loads */
-document.getElementById('photo').addEventListener('load',()=>window.relayout&&window.relayout(),{once:true});
 
 /* windows */
 const wins=[...document.querySelectorAll('.win')];
@@ -438,20 +435,24 @@ wins.forEach(w=>{st[w.id]={open:true,min:false,x:0,y:0};
   w.tabIndex=-1;w.setAttribute('aria-label',w.dataset.name);
   w.insertAdjacentHTML('afterbegin',`<div class="bar"><span data-ico="${w.dataset.ico}"></span><b>${w.dataset.name}</b><span class="ctl"><button class="min" aria-label="Minimize ${w.dataset.name}">_</button><button class="x" aria-label="Close ${w.dataset.name}">×</button></span></div>`);});
 const tasks=document.getElementById('tasks');
+const place=(w,x,y)=>{st[w.id].x=x;st[w.id].y=y;w.style.translate=x||y?`${x}px ${y}px`:'';};
 const focusTask=id=>{const b=tasks.querySelector(`[data-task="${id}"]`);(b&&b.offsetParent?b:document.getElementById('start')).focus();}; /* phones hide the task buttons */
 const render=()=>{
   const held=document.activeElement?.dataset.task; /* the buttons are rebuilt below, so keep keyboard focus */
   wins.forEach(w=>w.classList.toggle('gone',!st[w.id].open||st[w.id].min));
   tasks.innerHTML=wins.filter(w=>st[w.id].open).map(w=>`<button class="btn" data-task="${w.id}" aria-pressed="${w.classList.contains('active')&&!st[w.id].min}"><span data-ico="${w.dataset.ico}"></span>${w.dataset.name.split(' - ')[0]}</button>`).join('');
   if(held)focusTask(held);
-  paint();window.relayout&&window.relayout();};
+  paint();window.relayout();};
 const focus=id=>{wins.forEach(w=>w.classList.toggle('active',w.id===id));document.getElementById(id).style.zIndex=++z;};
 const still=matchMedia('(prefers-reduced-motion:reduce)');
-const open=id=>{st[id].open=true;st[id].min=false;focus(id);render();document.getElementById(id).scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'});};
+const open=id=>{const w=document.getElementById(id);st[id].open=true;st[id].min=false;focus(id);render();
+  const r=w.getBoundingClientRect();
+  if(Math.min(r.right,innerWidth)-Math.max(r.left,0)<r.width/2)place(w,0,0); /* dragged mostly off screen: bring it home */
+  requestAnimationFrame(()=>w.scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'}));}; /* after the relayout render() queued */
 wins.forEach(w=>{
   w.addEventListener('pointerdown',()=>{if(!w.classList.contains('active')){focus(w.id);render();}});
-  w.querySelector('.min').addEventListener('click',e=>{e.stopPropagation();st[w.id].min=true;w.classList.remove('active');render();focusTask(w.id);});
-  w.querySelector('.x').addEventListener('click',e=>{e.stopPropagation();st[w.id].open=false;w.classList.remove('active');render();focusTask(w.id);});});
+  w.querySelector('.min').addEventListener('click',()=>{st[w.id].min=true;w.classList.remove('active');render();focusTask(w.id);});
+  w.querySelector('.x').addEventListener('click',()=>{st[w.id].open=false;w.classList.remove('active');render();focusTask(w.id);});});
 tasks.addEventListener('click',e=>{const b=e.target.closest('[data-task]');if(!b)return;const id=b.dataset.task,w=document.getElementById(id);
   if(!st[id].min&&w.classList.contains('active')){st[id].min=true;w.classList.remove('active');render();}else open(id);});
 
@@ -463,11 +464,11 @@ placeIcons();wide.addEventListener('change',placeIcons);
 let drag=null;
 document.addEventListener('pointerdown',e=>{const bar=e.target.closest('.bar');if(!bar||!wide.matches||e.target.closest('button'))return;
   const w=bar.parentElement;drag={w,sx:e.clientX,sy:e.clientY,ox:st[w.id].x,oy:st[w.id].y};bar.setPointerCapture(e.pointerId);bar.style.cursor='grabbing';});
-document.addEventListener('pointermove',e=>{if(!drag)return;const s=st[drag.w.id];
-  s.x=drag.ox+e.clientX-drag.sx;s.y=Math.max(drag.oy+e.clientY-drag.sy,-drag.w.offsetTop+4);drag.w.style.translate=`${s.x}px ${s.y}px`;});
+document.addEventListener('pointermove',e=>{if(!drag)return;
+  place(drag.w,drag.ox+e.clientX-drag.sx,Math.max(drag.oy+e.clientY-drag.sy,-drag.w.offsetTop+4));});
 const end=()=>{if(drag){drag.w.querySelector('.bar').style.cursor='';drag=null;}};
 document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
-wide.addEventListener('change',()=>wins.forEach(w=>{st[w.id].x=st[w.id].y=0;w.style.translate='';}));
+wide.addEventListener('change',()=>wins.forEach(w=>place(w,0,0)));
 
 const sm=document.getElementById('smenu'),sb=document.getElementById('start');
 const toggle=v=>{sm.hidden=!v;sb.setAttribute('aria-pressed',v);sb.setAttribute('aria-expanded',v);};

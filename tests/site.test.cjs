@@ -1,6 +1,7 @@
 // Behaviour checks for index.html in headless Chromium. How to run: docs/guide.md#tests
 const {test, before, after} = require('node:test');
 const assert = require('node:assert/strict');
+const {existsSync} = require('node:fs');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
@@ -35,11 +36,13 @@ for (const width of [320, 390, 601, 768, 900, 999, 1000, 1280, 1920]) {
         // body clips sideways, so scrollWidth never shows an overflow: measure the content itself
         overflow: Math.max(...[...document.querySelectorAll('.win, .well *')].map(e => e.getBoundingClientRect().right)) - innerWidth,
         gap: Math.min(...boxes.slice(1).map((b, i) => b.left - boxes[i].right)),
+        inset: boxes[0].left - document.querySelector('#w-timeline .well').getBoundingClientRect().left,
         track: document.querySelector('.trk').offsetWidth,
       };
     });
     assert.ok(r.overflow <= 0, `page overflows by ${r.overflow}px`);
     assert.ok(r.gap >= 0, `year labels overlap by ${-r.gap}px`);
+    assert.ok(r.inset >= 2, `first year label is ${r.inset}px from the window border`);
     assert.ok(r.track >= 200, `timeline track is only ${r.track}px`);
   }));
 }
@@ -58,13 +61,44 @@ test('reopening a window dragged off to the right does not shift the page', () =
   const bar = await page.locator('#w-about .bar b').boundingBox();
   await page.mouse.move(bar.x + 40, bar.y + 8);
   await page.mouse.down();
-  await page.mouse.move(bar.x + 540, bar.y + 8, {steps: 5});
+  await page.mouse.move(bar.x + 380, bar.y + 8, {steps: 5});
   await page.mouse.up();
-  assert.ok((await page.locator('#w-about .bar b').boundingBox()).x > bar.x + 400, 'the window follows the drag');
+  assert.ok((await page.locator('#w-about .bar b').boundingBox()).x > bar.x + 300, 'the window follows the drag');
   await page.click('[data-task=w-oss]');
   await page.click('[data-task=w-about]');
   await settle(page);
   assert.equal(await page.evaluate(() => scrollX), 0);
+}));
+
+test('reopening a window shows its title bar', async () => {
+  for (const [width, height] of [[1366, 768], [1920, 1080]]) await withPage(width, height, async page => {
+    await page.click('#w-about .min');
+    await page.click('[data-task=w-about]');
+    await settle(page);
+    const top = await page.evaluate(() => document.getElementById('w-about').getBoundingClientRect().top);
+    assert.ok(top >= 0 && top < height - 46, `title bar at ${top} in ${width}x${height}`);
+  });
+});
+
+test('opening a window that was dragged mostly off screen brings it back', () => withPage(1366, 800, async page => {
+  const bar = await page.locator('#w-oss .bar b').boundingBox();
+  await page.mouse.move(bar.x + 1000, bar.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(bar.x, bar.y + 8, {steps: 5});
+  await page.mouse.up();
+  await page.click('[data-task=w-oss]'); // minimize, then restore from the taskbar
+  await page.click('[data-task=w-oss]');
+  await settle(page);
+  const box = await page.locator('#w-oss').boundingBox();
+  assert.ok(box.x >= 0, `window starts at x ${box.x}`);
+}));
+
+test('the head describes the page for previews and search', () => withPage(1366, 800, async page => {
+  const meta = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('meta[name],meta[property]')].map(m => [m.name || m.getAttribute('property'), m.content])));
+  for (const key of ['description', 'og:title', 'og:description', 'og:type', 'og:url', 'og:image']) assert.ok(meta[key], key);
+  const site = 'https://younghwan91.github.io/';
+  assert.ok(meta['og:image'].startsWith(site));
+  for (const file of [meta['og:image'].slice(site.length), await page.locator('link[rel=icon]').getAttribute('href')]) assert.ok(existsSync(path.join(__dirname, '..', file)), file);
 }));
 
 test('an opened window is not left behind the taskbar', () => withPage(1366, 650, async page => {
@@ -184,7 +218,7 @@ test('every desktop icon can be scrolled into view on a short laptop', () => wit
 test('reduced motion opens windows without an animated scroll', () => withPage(1366, 800, async page => {
   const y = await page.evaluate(() => {
     document.querySelector('.icons [data-open=w-skills]').click();
-    return scrollY;
+    return new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY))));
   });
   assert.ok(y > 1000, `scrolled to ${y} at once`);
 }));
@@ -236,6 +270,12 @@ test('inactive title bars are readable', () => withPage(1366, 800, async page =>
     return Math.min(...s.backgroundImage.match(/rgb\([^)]+\)/g).map(c => (lum(s.color) + .05) / (lum(c) + .05)));
   });
   assert.ok(worst >= 4.5, `contrast ${worst.toFixed(2)}:1`);
+}));
+
+test('minimizing a window closes an open Start menu', () => withPage(1366, 800, async page => {
+  await page.click('#start');
+  await page.click('#w-about .min');
+  assert.equal(await page.locator('#smenu').isVisible(), false);
 }));
 
 test('windows minimize, restore, close and reopen', () => withPage(1366, 800, async page => {

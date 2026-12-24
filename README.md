@@ -44,25 +44,11 @@ Open `http://localhost:8000` in your browser to preview the desktop locally. No 
 - **Engineering and research visuals:** Robotic sanding lab photos, 4D imaging radar views, and three numerical optimization figures ([`r_goals.png`](r_goals.png), [`r_subdim.png`](r_subdim.png), [`r_sensors.png`](r_sensors.png)) in `career.txt`.
 - **Zero-build GitHub Pages deployment:** Self-contained [`index.html`](index.html) paired with [`.nojekyll`](.nojekyll) and [`robots.txt`](robots.txt).
 
-## Research figures
-
-[`tools/make_figures.py`](tools/make_figures.py) uses `numpy` and `matplotlib` (STIX serif style at 220 DPI) to reproduce the three optimization illustrations in the current working directory:
-
-```bash
-python3 tools/make_figures.py
-```
-
-- `a_goals.png` (committed as [`r_goals.png`](r_goals.png)): GOALS gradient-only 1-D line-search surrogate on noisy mini-batch loss.
-- `a_subdim.png` (committed as [`r_subdim.png`](r_subdim.png)): 1-D quadratic subspace surrogate on the 2-D Ackley function.
-- `a_sensors.png` (committed as [`r_sensors.png`](r_sensors.png)): Cantilever beam FEM stress mesh with spring supports and six selected sensor nodes.
-
 ## Docs
 
 | Doc | What's inside |
 |---|---|
-| [Repository guide](docs/guide.md) | Repository layout, desktop window inventory, and figure script details |
-| [`index.html`](index.html) | Single-page desktop markup, styles, and window management script |
-| [`tools/make_figures.py`](tools/make_figures.py) | Matplotlib script for the GOALS, sub-dimensional surrogate, and sensor-placement figures |
+| [Repository guide](docs/guide.md) | Repository layout, desktop window inventory, figure script details, and [how to run the tests](docs/guide.md#tests) |
 
 ## Contributing & Contact
 

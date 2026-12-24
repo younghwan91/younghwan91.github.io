@@ -19,7 +19,7 @@ New here? Start with the [README](../README.md).
 | [`.nojekyll`](../.nojekyll) | Disables Jekyll processing on GitHub Pages |
 | [`robots.txt`](../robots.txt) | Crawler configuration |
 | `me.jpg`, `w_*.jpg`, `r_*.png`, `logo_*` | Portrait, work, figure, and employer logo assets |
-| `docs/images/brand/` | Light/dark wordmark and icon SVGs used in the README hero |
+| `docs/images/brand/` | Light/dark wordmark SVGs used in the README hero, and the matching icon |
 
 ## Desktop Windows
 
@@ -40,7 +40,7 @@ On viewports `>= 900px`, window title bars can be dragged to reposition windows;
 
 ## Research Figure Script
 
-[`tools/make_figures.py`](../tools/make_figures.py) requires `numpy` and `matplotlib` and generates three 220-DPI PNG files in the working directory:
+[`tools/make_figures.py`](../tools/make_figures.py) (`python3 tools/make_figures.py`) requires `numpy` and `matplotlib` and generates three 220-DPI PNG files in the working directory. The committed `r_*.png` copies are resized to 1000 px wide and reduced to a colour palette; do the same before replacing one, because `index.html` declares their size:
 
 - `a_goals.png` — GOALS derivative-only 1-D line-search surrogate on noisy mini-batch loss (committed as [`r_goals.png`](../r_goals.png))
 - `a_subdim.png` — 1-D quadratic subspace surrogate on the 2-D Ackley function (committed as [`r_subdim.png`](../r_subdim.png))

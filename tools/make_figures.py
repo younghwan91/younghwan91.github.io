@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 plt.rcParams.update({'font.family':'serif','font.serif':['STIXGeneral','DejaVu Serif'],'mathtext.fontset':'stix',
  'font.size':11,'axes.linewidth':.8,'axes.edgecolor':'#222','xtick.direction':'in','ytick.direction':'in',
  'xtick.top':True,'ytick.right':True,'legend.frameon':False,'savefig.dpi':220})
-BLUE='#1f4e9c'; ORANGE='#d9822b'; GREY='#9a9a9a'; RED='#c0392b'; GREEN='#2e7d32'
+BLUE='#1f4e9c'; ORANGE='#d9822b'; GREY='#9a9a9a'; RED='#c0392b'
 rng=np.random.default_rng(3)
 def plabel(ax,t): ax.text(-.11,1.02,t,transform=ax.transAxes,fontsize=12,fontweight='bold',va='bottom')
 
