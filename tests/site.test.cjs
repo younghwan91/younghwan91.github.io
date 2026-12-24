@@ -32,18 +32,27 @@ for (const width of [320, 390, 601, 768, 900, 999, 1000, 1280, 1920]) {
     const r = await page.evaluate(() => {
       const boxes = [...document.querySelectorAll('.axis span')].map(e => e.getBoundingClientRect()).filter(b => b.width);
       return {
-        overflow: document.documentElement.scrollWidth - innerWidth,
+        // body clips sideways, so scrollWidth never shows an overflow: measure the content itself
+        overflow: Math.max(...[...document.querySelectorAll('.win, .well *')].map(e => e.getBoundingClientRect().right)) - innerWidth,
         gap: Math.min(...boxes.slice(1).map((b, i) => b.left - boxes[i].right)),
         track: document.querySelector('.trk').offsetWidth,
-        broken: [...document.images].filter(i => i.complete && !i.naturalWidth).map(i => i.src),
       };
     });
     assert.ok(r.overflow <= 0, `page overflows by ${r.overflow}px`);
     assert.ok(r.gap >= 0, `year labels overlap by ${-r.gap}px`);
     assert.ok(r.track >= 200, `timeline track is only ${r.track}px`);
-    assert.deepEqual(r.broken, []);
   }));
 }
+
+test('every image loads', () => withPage(1280, 800, async page => {
+  const broken = await page.evaluate(async () => {
+    const images = [...document.images];
+    for (const i of images) i.loading = 'eager';
+    const ok = await Promise.all(images.map(i => i.decode().then(() => true, () => false)));
+    return images.filter((_, n) => !ok[n]).map(i => i.getAttribute('src'));
+  });
+  assert.deepEqual(broken, []);
+}));
 
 test('reopening a window dragged off to the right does not shift the page', () => withPage(1366, 800, async page => {
   const bar = await page.locator('#w-about .bar b').boundingBox();
@@ -51,6 +60,7 @@ test('reopening a window dragged off to the right does not shift the page', () =
   await page.mouse.down();
   await page.mouse.move(bar.x + 540, bar.y + 8, {steps: 5});
   await page.mouse.up();
+  assert.ok((await page.locator('#w-about .bar b').boundingBox()).x > bar.x + 400, 'the window follows the drag');
   await page.click('[data-task=w-oss]');
   await page.click('[data-task=w-about]');
   await settle(page);
@@ -100,7 +110,7 @@ test('phones have no task buttons, so focus falls back to Start', () => withPage
 
 test('prints readable columns without the desktop chrome', () => withPage(1366, 800, async page => {
   await page.setViewportSize({width: 718, height: 1000}); // A4 minus margins; the inline widths from the screen layout stay
-  await page.evaluate(() => { for (const j of document.querySelectorAll('.job')) j.style.gridTemplateColumns = 'minmax(0,1fr) 620px'; });
+  await page.evaluate(() => { for (const j of document.querySelectorAll('.job')) j.style.gridTemplateColumns = 'minmax(0,1fr) 620px'; document.getElementById('w-about').style.translate = '500px 0'; });
   await page.emulateMedia({media: 'print'});
   const r = await page.evaluate(() => {
     const box = id => document.getElementById(id).getBoundingClientRect();
@@ -108,10 +118,12 @@ test('prints readable columns without the desktop chrome', () => withPage(1366, 
       text: Math.min(...[...document.querySelectorAll('.job>div:first-child')].map(e => e.offsetWidth)),
       chrome: [...document.querySelectorAll('.task,.icons,.ctl')].filter(e => e.offsetParent || e.getClientRects().length).length,
       gap: box('w-edu').top - box('w-career').bottom,
+      moved: getComputedStyle(document.getElementById('w-about')).translate,
     };
   });
   assert.ok(r.text > 500, `job text is only ${r.text}px wide`);
   assert.equal(r.chrome, 0);
+  assert.equal(r.moved, 'none');
   assert.ok(r.gap >= 0, `Education overlaps Career by ${-r.gap}px`);
 }));
 
@@ -161,6 +173,9 @@ test('windows minimize, restore, close and reopen', () => withPage(1366, 800, as
   assert.equal(await visible(), false);
   await page.click('[data-task=w-edu]');
   assert.equal(await visible(), true);
+  await page.click('[data-task=w-edu]'); // the active window's own button minimizes it
+  assert.equal(await visible(), false);
+  await page.click('[data-task=w-edu]');
   await page.click('#w-edu .x');
   assert.equal(await visible(), false);
   assert.equal(await page.locator('[data-task=w-edu]').count(), 0);
