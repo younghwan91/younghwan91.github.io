@@ -1,0 +1,184 @@
+// Behaviour checks for index.html in headless Chromium. How to run: docs/guide.md#tests
+const {test, before, after} = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {pathToFileURL} = require('node:url');
+const {chromium} = require('playwright');
+
+const PAGE = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
+let browser;
+before(async () => { browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || undefined}); });
+after(() => browser.close());
+
+// Opens the page without network access, runs fn, and fails on any uncaught page error.
+async function withPage(width, height, fn, options = {}) {
+  const context = await browser.newContext({viewport: {width, height}, reducedMotion: 'reduce', ...options});
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route(/^https?:/, r => r.abort());
+  await page.goto(PAGE);
+  try { await fn(page); } finally { await context.close(); }
+  assert.deepEqual(errors, []);
+}
+const settle = page => page.waitForTimeout(700); // smooth scroll + relayout
+const focused = page => page.evaluate(() => {
+  const e = document.activeElement;
+  return e.dataset.task ? 'task:' + e.dataset.task : e.id || e.tagName;
+});
+
+for (const width of [320, 390, 601, 768, 900, 999, 1000, 1280, 1920]) {
+  test(`layout holds at ${width}px`, () => withPage(width, 800, async page => {
+    const r = await page.evaluate(() => {
+      const boxes = [...document.querySelectorAll('.axis span')].map(e => e.getBoundingClientRect()).filter(b => b.width);
+      return {
+        // body clips sideways, so scrollWidth never shows an overflow: measure the content itself
+        overflow: Math.max(...[...document.querySelectorAll('.win, .well *')].map(e => e.getBoundingClientRect().right)) - innerWidth,
+        gap: Math.min(...boxes.slice(1).map((b, i) => b.left - boxes[i].right)),
+        track: document.querySelector('.trk').offsetWidth,
+      };
+    });
+    assert.ok(r.overflow <= 0, `page overflows by ${r.overflow}px`);
+    assert.ok(r.gap >= 0, `year labels overlap by ${-r.gap}px`);
+    assert.ok(r.track >= 200, `timeline track is only ${r.track}px`);
+  }));
+}
+
+test('every image loads', () => withPage(1280, 800, async page => {
+  const broken = await page.evaluate(async () => {
+    const images = [...document.images];
+    for (const i of images) i.loading = 'eager';
+    const ok = await Promise.all(images.map(i => i.decode().then(() => true, () => false)));
+    return images.filter((_, n) => !ok[n]).map(i => i.getAttribute('src'));
+  });
+  assert.deepEqual(broken, []);
+}));
+
+test('reopening a window dragged off to the right does not shift the page', () => withPage(1366, 800, async page => {
+  const bar = await page.locator('#w-about .bar b').boundingBox();
+  await page.mouse.move(bar.x + 40, bar.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(bar.x + 540, bar.y + 8, {steps: 5});
+  await page.mouse.up();
+  assert.ok((await page.locator('#w-about .bar b').boundingBox()).x > bar.x + 400, 'the window follows the drag');
+  await page.click('[data-task=w-oss]');
+  await page.click('[data-task=w-about]');
+  await settle(page);
+  assert.equal(await page.evaluate(() => scrollX), 0);
+}));
+
+test('an opened window is not left behind the taskbar', () => withPage(1366, 650, async page => {
+  await page.click('#start');
+  await page.click('#smenu [data-open=w-oss]');
+  await settle(page);
+  const [win, task] = await page.evaluate(() => [
+    document.getElementById('w-oss').getBoundingClientRect().bottom,
+    document.querySelector('.task').getBoundingClientRect().top]);
+  assert.ok(win <= task, `window ends at ${win}, taskbar starts at ${task}`);
+}));
+
+test('title bars scroll on touch below the drag breakpoint', async () => {
+  const touch = page => page.locator('#w-about .bar').evaluate(e => getComputedStyle(e).touchAction);
+  await withPage(375, 700, async page => assert.equal(await touch(page), 'auto'));
+  await withPage(1000, 700, async page => assert.equal(await touch(page), 'none'));
+});
+
+test('keyboard focus survives window actions', () => withPage(1366, 800, async page => {
+  await page.focus('[data-task=w-oss]');
+  await page.keyboard.press('Enter');
+  assert.equal(await focused(page), 'task:w-oss');
+  await page.focus('#w-oss .min');
+  await page.keyboard.press('Enter');
+  assert.equal(await focused(page), 'task:w-oss');
+  await page.focus('#w-oss + .win .x');
+  await page.keyboard.press('Enter');
+  assert.equal(await focused(page), 'start');
+
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  assert.ok(await page.evaluate(() => document.getElementById('smenu').contains(document.activeElement)), 'Tab enters the open menu');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#smenu').isVisible(), false);
+  assert.equal(await focused(page), 'start');
+}));
+
+test('phones have no task buttons, so focus falls back to Start', () => withPage(390, 800, async page => {
+  await page.focus('#w-about .min');
+  await page.keyboard.press('Enter');
+  assert.equal(await focused(page), 'start');
+}));
+
+test('prints readable columns without the desktop chrome', () => withPage(1366, 800, async page => {
+  await page.setViewportSize({width: 718, height: 1000}); // A4 minus margins; the inline widths from the screen layout stay
+  await page.evaluate(() => { for (const j of document.querySelectorAll('.job')) j.style.gridTemplateColumns = 'minmax(0,1fr) 620px'; document.getElementById('w-about').style.translate = '500px 0'; });
+  await page.emulateMedia({media: 'print'});
+  const r = await page.evaluate(() => {
+    const box = id => document.getElementById(id).getBoundingClientRect();
+    return {
+      text: Math.min(...[...document.querySelectorAll('.job>div:first-child')].map(e => e.offsetWidth)),
+      chrome: [...document.querySelectorAll('.task,.icons,.ctl')].filter(e => e.offsetParent || e.getClientRects().length).length,
+      gap: box('w-edu').top - box('w-career').bottom,
+      moved: getComputedStyle(document.getElementById('w-about')).translate,
+    };
+  });
+  assert.ok(r.text > 500, `job text is only ${r.text}px wide`);
+  assert.equal(r.chrome, 0);
+  assert.equal(r.moved, 'none');
+  assert.ok(r.gap >= 0, `Education overlaps Career by ${-r.gap}px`);
+}));
+
+test('a stalled font server does not hold back the first paint', async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route(/^https?:/, () => {}); // never answered
+  await page.goto(PAGE, {waitUntil: 'commit'});
+  await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length, null, {timeout: 5000});
+  await context.close();
+});
+
+test('taskbar icons keep their size when buttons get narrow', () => withPage(844, 390, async page => {
+  const widths = await page.locator('#tasks .btn>span').evaluateAll(s => s.map(e => e.offsetWidth));
+  assert.deepEqual([...new Set(widths)], [16]);
+}));
+
+test('every desktop icon can be scrolled into view on a short laptop', () => withPage(1366, 650, async page => {
+  const last = page.locator('.icons .dico').last();
+  await page.mouse.wheel(0, 300);
+  await settle(page);
+  const b = await last.boundingBox();
+  assert.ok(b.y >= 0 && b.y + b.height <= 604, `last icon spans ${b.y} to ${b.y + b.height}, taskbar starts at 604`);
+}));
+
+test('reduced motion opens windows without an animated scroll', () => withPage(1366, 800, async page => {
+  const y = await page.evaluate(() => {
+    document.querySelector('.icons [data-open=w-skills]').click();
+    return scrollY;
+  });
+  assert.ok(y > 1000, `scrolled to ${y} at once`);
+}));
+
+test('the page reads without JavaScript', async () => {
+  const context = await browser.newContext({javaScriptEnabled: false});
+  const page = await context.newPage();
+  await page.route(/^https?:/, r => r.abort());
+  await page.goto(PAGE);
+  assert.ok(await page.getByText('NVIDIA PhysicsNeMo', {exact: true}).isVisible());
+  for (const dead of ['#w-timeline', '#start', '.icons button']) assert.equal(await page.locator(dead).first().isVisible(), false, dead);
+  await context.close();
+});
+
+test('windows minimize, restore, close and reopen', () => withPage(1366, 800, async page => {
+  const visible = () => page.locator('#w-edu').isVisible();
+  await page.click('#w-edu .min');
+  assert.equal(await visible(), false);
+  await page.click('[data-task=w-edu]');
+  assert.equal(await visible(), true);
+  await page.click('[data-task=w-edu]'); // the active window's own button minimizes it
+  assert.equal(await visible(), false);
+  await page.click('[data-task=w-edu]');
+  await page.click('#w-edu .x');
+  assert.equal(await visible(), false);
+  assert.equal(await page.locator('[data-task=w-edu]').count(), 0);
+  await page.click('.icons [data-open=w-edu]');
+  assert.equal(await visible(), true);
+}));
